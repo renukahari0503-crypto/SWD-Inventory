@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWD – Daily Journal & Inventory</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#f3f5f8;--ink:#14243a;--navy:#0f2a43;--teal:#0e8f86;--tealD:#0a6e67;--mint:#e4f3f1;--line:#dbe2ea;--warn:#b45309;--card:#fff;--mut:#5b6b7f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+#app{display:flex;min-height:100vh}
+aside{width:236px;background:var(--navy);color:#cfdbe8;padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;flex:none}
+.brand{padding:4px 10px 18px}.brand b{display:block;color:#fff;font-size:1.35rem;letter-spacing:.5px}.brand small{opacity:.7}
+aside a{display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px;font-weight:500}
+aside a svg{width:18px;height:18px;flex:none}aside a:hover{background:rgba(255,255,255,.08);color:#fff}aside a.on{background:var(--teal);color:#fff}
+.body{flex:1;min-width:0}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+#pg{font-size:1.2rem;font-weight:700}.who{display:flex;gap:14px;align-items:center;color:var(--mut)}
+main{max-width:1100px;padding:26px 28px 60px}
+h2{display:none}h3{margin:1.5em 0 .6em;font-size:1.05rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:150px;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;display:flex;flex-direction:column;gap:6px}
+.tile svg{width:48px;height:48px;padding:12px;border-radius:12px;background:var(--mint);color:var(--teal);margin-bottom:10px;transition:.18s}
+.tile b{font-size:1.1rem}.tile i{font-style:normal;color:var(--mut);font-size:.88rem}
+.tile:hover,.tile:focus-visible{transform:translateY(-5px);border-color:var(--teal);box-shadow:0 14px 28px rgba(15,42,67,.14);outline:none}
+.tile:hover svg,.tile:focus-visible svg{background:var(--teal);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--mut);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.row{display:grid;grid-template-columns:2.2fr .8fr .7fr .9fr .9fr 1fr;gap:8px;margin-bottom:8px;align-items:end}.row.s{grid-template-columns:2.4fr .8fr .7fr .9fr 1fr}
+button{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{background:var(--tealD)}button.alt{background:#fff;color:var(--tealD);border:1px solid var(--teal)}button.alt:hover{background:var(--mint)}button.del{background:#fff;color:#b91c1c;border:1px solid #efc4c4;padding:4px 10px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.9rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f7f9fb;color:var(--mut);font-size:.8rem;font-weight:600}tr:last-child td{border-bottom:0}
+.wrap{overflow-x:auto}.low{color:var(--warn);font-weight:700}.tot{font-size:1.25rem;font-weight:700;text-align:right;margin-top:8px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}.kpi div{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:14px 16px;color:var(--mut);font-size:.85rem}.kpi b{display:block;font-size:1.45rem;color:var(--ink)}
+.note{background:#fff7e6;border:1px solid #f1d49a;color:#7a4b06;padding:10px 14px;border-radius:8px;margin-bottom:16px}
+#rc{background:#fff;border:1px dashed var(--navy);padding:16px;max-width:380px;font-family:ui-monospace,Consolas,monospace;font-size:.86rem}
+.empty{padding:18px;color:var(--mut);text-align:center}
+#login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--navy) 0 45%,var(--bg) 45%)}
+.lg{background:#fff;border-radius:16px;padding:34px;width:min(390px,92vw);box-shadow:0 24px 60px rgba(15,42,67,.25)}
+.lg h1{margin:0 0 4px;font-size:1.5rem}.lg p{margin:0 0 20px;color:var(--mut)}.lg div{margin-bottom:14px}.lg button{width:100%}.err{color:#b91c1c;min-height:1.3em;margin:8px 0}
+.row.r{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;margin-bottom:10px}
+.xp{float:right;margin:-4px 0 8px 10px}
+.card.full{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;overflow:auto;padding:26px max(24px,5vw);background:var(--bg)}
+.card.full .row.r{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.card.full .row.s{grid-template-columns:2.4fr 1fr .8fr 1fr 1fr}
+@media(max-width:820px){#app{flex-direction:column}aside{width:100%;height:auto;position:static;display:flex;overflow-x:auto;padding:8px}.brand{display:none}aside a{white-space:nowrap}main{padding:18px 14px}.row,.row.s{grid-template-columns:1fr 1fr}}
+@media print{body *{visibility:hidden}.pa,.pa *{visibility:visible}.pa{position:absolute;left:0;top:0;width:100%}}
+</style></head><body>
+<div id="login" hidden></div>
+<div id="app" hidden><aside id="nav"></aside><div class="body"><header><div id="pg"></div><div class="who"><span id="me"></span><button class="alt" onclick="logout()">Sign out</button></div></header><main id="v"></main></div></div>
+<script>
+// ---- Optional Firebase sync: paste your web-app config object here (Firestore must be enabled) ----
+const FIREBASE_CONFIG={apiKey:"AIzaSyD3-CjT3vAureqJZUoAxOgEs5WNhnBw6To",authDomain:"swd-daily-journal-inventory.firebaseapp.com",projectId:"swd-daily-journal-inventory",storageBucket:"swd-daily-journal-inventory.firebasestorage.app",messagingSenderId:"48956879582",appId:"1:48956879582:web:6fdc5d1cd2840a64a7084f"};
+const KEY='swd_db',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{vendors:[],items:[],receipts:[],sales:[],transfers:[],requests:[],journal:{},vouchers:[],settings:{clinic:'Smile Well Dental',upi:'',branches:'Main,Branch 2',cur:'₹',email:'contact.smilewelldental@gmail.com'}};
+let cur='home',FS=null;
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));FS&&FS.set({json:JSON.stringify(db)})};
+function initFB(){if(!FIREBASE_CONFIG)return;let n=0;['app','firestore'].forEach(p=>{const s=document.createElement('script');s.src=`https://www.gstatic.com/firebasejs/10.12.2/firebase-${p}-compat.js`;s.onload=()=>{if(++n==2){firebase.initializeApp(FIREBASE_CONFIG);FS=firebase.firestore().doc('swd/state');FS.get().then(d=>{if(d.exists){db=JSON.parse(d.data().json);localStorage.setItem(KEY,d.data().json);go(cur)}})}};document.head.appendChild(s)})}
+const today=()=>new Date().toISOString().slice(0,10),e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=db.settings;const sum=(a,f)=>a.reduce((t,x)=>t+(+(f?f(x):x)||0),0),m=n=>db.settings.cur+(+n||0).toFixed(2),val=id=>$('#'+id).value.trim();
+const unitsOf=c=>{const i=itemBy(c),L=lastLine(c);return i.units||[{u:L.unit||'unit',f:1,price:L.sell||0}]};
+const itemBy=c=>db.items.find(i=>i.code==c)||{};const qb=l=>l.qb??l.qty;
+const stock=c=>sum(db.receipts.flatMap(r=>r.lines).filter(l=>l.code==c),qb)-sum(db.sales.flatMap(s=>s.lines).filter(l=>l.code==c),qb)-sum(db.transfers.filter(t=>t.code==c),t=>t.qty);
+const units=()=>S.units.split(',').map(x=>x.trim()).filter(Boolean),uopts=sel=>units().map(u=>`<option${u==sel?' selected':''}>${e(u)}</option>`).join('');
+const entries=()=>[...db.jl.map((x,i)=>({...x,i})),...db.sales.map(s=>({ts:s.ts||0,date:s.date,type:'Medicine sale',amt:s.total,rem:s.id+(s.name?' · '+s.name:''),auto:1}))];
+const tm=ts=>ts?new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
+function printEl(q){const el=$(q);el.classList.add('pa');print();el.classList.remove('pa')}
+function expand(b){const c=b.closest('.card'),on=c.classList.toggle('full');b.textContent=on?'Close expanded view':'Expand view';document.body.style.overflow=on?'hidden':''}
+document.addEventListener('keydown',ev=>{const c=ev.key=='Escape'&&$('.card.full');if(c){c.classList.remove('full');c.querySelector('.xp').textContent='Expand view';document.body.style.overflow=''}});
+function norm(){S=db.settings;S.units=S.units||'strip,box,cap,no,pcs';db.jl=db.jl||[];db.staff=db.staff||[];db.pay=db.pay||[];db.adv=db.adv||[];db.pay.forEach(p=>{if(p.adv>0){db.adv.push({id:'A'+p.id,ts:p.ts,date:p.date,person:p.person,amt:p.adv,note:'From salary entry'});p.adv=0}});if(db.journal&&Object.keys(db.journal).length){Object.entries(db.journal).forEach(([d,j])=>[['op','OP fees'],['treat','Treatment fee'],['other','Other collection']].forEach(([k,t])=>j[k]&&db.jl.push({ts:Date.parse(d)||0,date:d,type:t,amt:+j[k],rem:'Imported'})));db.journal={}}}
+norm();
+const lastLine=c=>db.receipts.flatMap(r=>r.lines).filter(l=>l.code==c).pop()||{};
+const fld=(id,l,t='text',v='')=>`<div><label for="${id}">${l}</label><input id="${id}" type="${t}" value="${e(v)}"></div>`;
+const tbl=(h,rows)=>rows.length?`<div class="wrap"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:'<div class="empty">Nothing here yet.</div>';
+const itemOpts=()=>'<option value="">Select item</option>'+db.items.map(i=>`<option value="${i.code}">${i.code} · ${e(i.name)} (stock ${stock(i.code)} ${e(i.base||'')})</option>`).join('');
+const branches=()=>db.settings.branches.split(',').map(x=>x.trim()).filter(Boolean);
+const tiles=[['sell','💊','Medication','Sell to patient'],['receive','📦','Inventory','Receive new stock'],['transfer','🔁','Branch transfer','Move medicine to another branch'],['balance','📊','Balance sheet','Stock and money'],['request','📝','Refill & requests','For selling or clinic use'],['journal','📒','Daily journal','OP, treatment, medicine'],['voucher','🧾','Daily vouchers','Rent, salaries, bills'],['vendor','🏢','Vendors','Create and view'],['report','✉️','Monthly report','Email to clinic']];
+const V={},B={};
+const ic={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',sell:'<path d="M10.5 20.5l-7-7a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7zM8.5 8.5l7 7"/>',receive:'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',transfer:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',balance:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',request:'<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h6"/>',journal:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6"/>',voucher:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',vendor:'<path d="M4 21V5l8-2v18M12 9l8 2v10M2 21h20M8 9h1M8 13h1M8 17h1"/>',report:'<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>',settings:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>`;
+const PERM={admin:null,reception:['sell']};let me=JSON.parse(sessionStorage.getItem('swd_me')||'null');
+const can=v=>!PERM[me.role]||PERM[me.role].includes(v);
+const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('swd|'+x)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function ensureUsers(){if(!db.users){db.users=[{user:'admin',role:'admin',def:1,h:await sha('admin123')},{user:'reception',role:'reception',def:1,h:await sha('recep123')}];save()}}
+function showLogin(){$('#app').hidden=true;$('#login').hidden=false;$('#login').innerHTML=`<form class="lg" onsubmit="return doLogin(event)"><h1>${e(S.clinic)}</h1><p>Daily journal & inventory. Sign in to continue.</p><div><label for="lu">Sign in as</label><select id="lu">${db.users.map(u=>`<option value="${u.user}">${u.role=='admin'?'Admin':'Receptionist'}</option>`).join('')}</select></div><div><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div><div class="err" id="le"></div><button>Sign in</button></form>`}
+async function doLogin(ev){ev.preventDefault();const u=db.users.find(x=>x.user==val('lu').toLowerCase());if(u&&u.h==await sha($('#lp').value)){me={user:u.user,role:u.role};sessionStorage.setItem('swd_me',JSON.stringify(me));startApp()}else $('#le').textContent='Wrong username or password.';return false}
+function logout(){sessionStorage.removeItem('swd_me');me=null;showLogin()}
+function startApp(){$('#login').hidden=true;$('#app').hidden=false;$('#me').textContent=me.user+' · '+me.role;go(PERM[me.role]?PERM[me.role][0]:'home')}
+function renderNav(){const it=[['home','Dashboard'],...tiles.map(t=>[t[0],t[2]]),['settings','Settings']].filter(x=>can(x[0]));$('#nav').innerHTML=`<div class="brand"><b>SWD</b><small>${e(S.clinic)}</small></div>`+it.map(x=>`<a class="${x[0]==cur?'on':''}" onclick="go('${x[0]}')">${svg(x[0])}${x[1]}</a>`).join('');$('#pg').textContent=(it.find(x=>x[0]==cur)||[])[1]||''}
+function go(v){if(!me)return showLogin();if(!can(v))v=PERM[me.role][0];norm();cur=v;$('#v').innerHTML=V[v]();B[v]&&B[v]();renderNav();scrollTo(0,0)}
+
+V.home=()=>{const t=today(),med=sum(db.sales.filter(s=>s.date==t),s=>s.total),col=sum(entries().filter(x=>x.date==t),x=>x.amt),low=db.items.filter(i=>stock(i.code)<=(i.min??5)).length,pend=db.requests.filter(r=>!r.done).length;
+return`${db.users.some(u=>u.def)?'<div class="note">Default passwords are still active. Change them in Settings.</div>':''}<div class="kpi"><div>Today's collection<b>${m(col)}</b></div><div>Medicine sales today<b>${m(med)}</b></div><div>Items at or below minimum stock<b>${low}</b></div><div>Pending requests<b>${pend}</b></div></div><div class="tiles">${tiles.map(t=>`<div class="tile" tabindex="0" onclick="go('${t[0]}')" onkeydown="if(event.key=='Enter')go('${t[0]}')">${svg(t[0])}<b>${t[2]}</b><i>${t[3]}</i></div>`).join('')}</div>`};
+
+// Vendors
+V.vendor=()=>`<h2>Vendors</h2><div class="card"><div class="g">${fld('vn','Vendor name')}${fld('vd','Created date','date',today())}${fld('va','Address')}${fld('vc','Contact no')}${fld('vb','Bank account')}${fld('vi','IFSC')}${fld('vo','Other details')}</div><div class="bar"><button onclick="addVendor()">Save vendor</button></div></div>${tbl(['Name','Created','Address','Contact','Bank a/c','IFSC','Other',''],db.vendors.map((v,i)=>[e(v.name),v.date,e(v.addr),e(v.phone),e(v.bank),e(v.ifsc),e(v.other),`<button class="del" onclick="del('vendors',${i},'vendor')">Delete</button>`]))}`;
+function addVendor(){if(!val('vn'))return alert('Enter the vendor name.');db.vendors.push({name:val('vn'),date:val('vd'),addr:val('va'),phone:val('vc'),bank:val('vb'),ifsc:val('vi'),other:val('vo')});save();go('vendor')}
+function del(k,i,v){if(confirm('Delete this entry?')){db[k].splice(i,1);save();go(v)}}
+
+// Receiving
+V.receive=()=>`<div class="card"><button class="alt xp" onclick="expand(this)">Expand view</button><div class="g"><div><label for="rv">Vendor</label><select id="rv"><option value="">Select vendor</option>${db.vendors.map(v=>`<option>${e(v.name)}</option>`).join('')}</select></div>${fld('ri','Invoice no')}${fld('rd','Received date','date',today())}</div>
+<h3>Items on this invoice</h3><datalist id="nl">${db.items.map(i=>`<option value="${e(i.name)}">`).join('')}</datalist><div id="rows"></div><button class="alt" onclick="rrow()">+ Add item</button><div class="bar"><button onclick="saveRecv()">Save invoice</button></div><p><small>Bought by strip but sold by cap or pcs? Set the buy unit, the sell unit and the pieces per buy unit. The price is split per piece and the margin % is added. You can still type your own selling price.</small></p></div>
+<h3>Recent invoices</h3>${tbl(['Date','Vendor','Invoice','Items',''],db.receipts.slice().reverse().slice(0,15).map(r=>[r.date,e(r.vendor),e(r.inv),r.lines.map(l=>`${l.code} ×${l.qty} ${l.bu||l.unit||''}`).join(', '),`<button class="del" onclick="del('receipts',${db.receipts.indexOf(r)},'receive')">Delete</button>`]))}`;
+B.receive=()=>{rrow();$('#rows').oninput=$('#rows').onchange=rcalc};
+function rrow(){const d=document.createElement('div');d.className='row r';d.innerHTML=`<div><label>Item name</label><input class="n" list="nl"></div><div><label>Buy unit</label><select class="bu">${uopts('strip')}</select></div><div><label>Qty bought</label><input class="q" type="number" min="0"></div><div><label>Buy price / buy unit</label><input class="bp" type="number" min="0" step="any"></div><div><label>Sell unit</label><select class="su">${uopts('cap')}</select></div><div><label>Pieces per buy unit</label><input class="f" type="number" min="1" value="10"></div><div><label>Margin %</label><input class="mg" type="number" min="0" step="any" value="20"></div><div><label>Sell price / sell unit</label><input class="sp" type="number" min="0" step="any"></div><div><label>Purpose</label><select class="t"><option>Selling</option><option>Branch use</option></select></div>`;$('#rows').appendChild(d)}
+function rcalc(ev){const t=ev.target,r=t.closest('.row');if(!r)return;const g=k=>r.querySelector('.'+k);
+if(t.classList.contains('n')){const it=db.items.find(i=>i.name.toLowerCase()==t.value.trim().toLowerCase());if(it){const L=lastLine(it.code);if(it.base)g('su').value=it.base;if(L.bu)g('bu').value=L.bu;g('f').value=L.f||1;if(L.mg!=null)g('mg').value=L.mg}}
+if(t.classList.contains('sp'))return;const same=g('bu').value==g('su').value;if(same)g('f').value=1;g('f').disabled=same;
+const v=(+g('bp').value/(+g('f').value||1))*(1+(+g('mg').value||0)/100);g('sp').value=v?v.toFixed(2):''}
+function saveRecv(){if(!val('rv'))return alert('Choose a vendor.');const lines=[];for(const r of $$('#rows .row')){const g=k=>r.querySelector('.'+k).value,n=g('n').trim(),q=+g('q');if(!n||q<=0)continue;const su=g('su'),bu=g('bu'),f=+g('f')||1;let it=db.items.find(i=>i.name.toLowerCase()==n.toLowerCase());
+if(it&&it.base&&it.base!=su)return alert(`${it.name} is tracked in ${it.base}. Set Sell unit to ${it.base}.`);
+if(!it){it={code:'MED-'+String(db.items.length+1).padStart(4,'0'),name:n,min:5};db.items.push(it)}
+const sp=+g('sp')||0;it.base=su;it.units=[{u:su,f:1,price:sp}];if(bu!=su)it.units.push({u:bu,f,price:+(sp*f).toFixed(2)});
+lines.push({code:it.code,name:it.name,bu,qty:q,cost:+g('bp'),f,qb:q*f,base:su,mg:+g('mg'),sell:sp,unit:su,purpose:g('t')})}
+if(!lines.length)return alert('Add at least one item with a quantity.');db.receipts.push({date:val('rd'),vendor:val('rv'),inv:val('ri'),lines});save();go('receive')}
+
+// Selling
+V.sell=()=>`<div class="card"><button class="alt xp" onclick="expand(this)">Expand view</button><div class="g">${fld('pn','Patient (name / ref no)')}${fld('pp','Phone for WhatsApp (optional)','tel')}${fld('sd','Date','date',today())}</div>
+<h3>Items</h3><div id="rows"></div><button class="alt" onclick="srow()">+ Add item</button><div class="tot" id="gt">Total ${m(0)}</div><div class="bar"><button onclick="saveSale()">Submit sale</button></div></div><div id="out"></div>
+<h3>${me.role=='admin'?'Recent sales':"Today's sales"}</h3>${tbl(['Receipt','Date','Patient','Total',''],db.sales.filter(s=>me.role=='admin'||s.date==today()).reverse().slice(0,15).map(s=>[s.id,s.date,e(s.name||s.ref||s.phone),m(s.total),`<button class="alt" onclick="receipt('${s.id}')">View</button>`]))}`;
+B.sell=()=>{srow();$('#rows').oninput=$('#rows').onchange=sellCalc};
+function srow(){const d=document.createElement('div');d.className='row s';d.innerHTML=`<div><label>Item</label><select class="c">${itemOpts()}</select></div><div><label>Unit</label><select class="u"></select></div><div><label>Qty</label><input class="q" type="number" min="0"></div><div><label>Price each</label><input class="p" type="number" min="0" step="any"></div><div><label>Line total</label><input class="l" readonly></div>`;$('#rows').appendChild(d)}
+function sellCalc(ev){const t=ev&&ev.target,r=t&&t.closest('.row');if(r){const c=r.querySelector('.c'),u=r.querySelector('.u');if(t==c)u.innerHTML=unitsOf(c.value).map(x=>`<option>${e(x.u)}</option>`).join('');if(t==c||t==u)r.querySelector('.p').value=(unitsOf(c.value).find(x=>x.u==u.value)||{}).price||''}
+let tt=0;$$('#rows .row').forEach(r=>{const x=r.querySelector('.q').value*r.querySelector('.p').value;r.querySelector('.l').value=x?x.toFixed(2):'';tt+=x||0});$('#gt').textContent='Total '+m(tt)}
+function saveSale(){const lines=$$('#rows .row').map(r=>{const c=r.querySelector('.c').value,u=r.querySelector('.u').value,un=unitsOf(c).find(x=>x.u==u)||{f:1},q=+r.querySelector('.q').value,p=+r.querySelector('.p').value;return{code:c,name:itemBy(c).name,unit:u,qty:q,price:p,f:un.f,qb:q*un.f,total:q*p}}).filter(l=>l.code&&l.qty>0);
+if(!val('pn')||!lines.length)return alert('Enter the patient name or ref no, and at least one item.');
+const need={};lines.forEach(l=>need[l.code]=(need[l.code]||0)+l.qb);for(const c in need)if(need[c]>stock(c))return alert(`Only ${stock(c)} ${itemBy(c).base||''} of ${itemBy(c).name} in stock.`);
+const s={id:'R'+Date.now().toString().slice(-7),ts:Date.now(),date:val('sd'),name:val('pn'),phone:val('pp'),lines,total:sum(lines,l=>l.total),by:me.user};db.sales.push(s);save();receipt(s.id)}
+function waSend(p){window.open('https://wa.me/'+p+'?text='+encodeURIComponent(window.WA))}
+function receipt(id){const s=db.sales.find(x=>x.id==id);if(cur!='sell')go('sell');window.WA=`${S.clinic} receipt ${s.id}\n`+s.lines.map(l=>`${l.name} ${l.qty} ${l.unit} = ${m(l.total)}`).join('\n')+`\nTotal: ${m(s.total)}`+(S.upi?`\nPay by UPI: upi://pay?pa=${S.upi}&am=${s.total}`:'');
+$('#out').innerHTML=`<div class="card"><div id="rc"><b>${e(S.clinic)}</b><br>Receipt ${s.id} · ${s.date}<br>${e(s.name)} ${e(s.phone)}<hr>${s.lines.map(l=>`${e(l.name)} ${l.qty} ${e(l.unit)} × ${l.price} = ${m(l.total)}<br>`).join('')}<hr><b>Total ${m(s.total)}</b></div><h3>Payment QR</h3><div id="qr">${S.upi?'':'Ask the admin to add the UPI ID in Settings to show a payment QR.'}</div><div class="bar"><button onclick="printEl('#rc')">Print receipt</button><button class="alt" onclick="waSend('${(s.phone||'').replace(/\D/g,'')}')">Send on WhatsApp</button></div></div>`;
+if(S.upi&&window.QRCode)new QRCode($('#qr'),{text:`upi://pay?pa=${S.upi}&pn=${encodeURIComponent(S.clinic)}&am=${s.total}&cu=INR&tn=${s.id}`,width:170,height:170});$('#out').scrollIntoView()}
+
+// Transfer
+V.transfer=()=>`<h2>Branch transfer</h2><div class="card"><div class="g">${fld('td','Date','date',today())}<div><label for="ti">Item</label><select id="ti">${itemOpts()}</select></div>${fld('tq','Quantity (in stock unit)','number')}<div><label for="tb">To branch</label><select id="tb">${branches().map(b=>`<option>${e(b)}</option>`).join('')}</select></div>${fld('tn','Note')}</div><div class="bar"><button onclick="addTransfer()">Save transfer</button></div></div>${tbl(['Date','Item','Qty','To branch','Note',''],db.transfers.map((t,i)=>[t.date,t.code,t.qty,e(t.to),e(t.note),`<button class="del" onclick="del('transfers',${i},'transfer')">Delete</button>`]))}`;
+function addTransfer(){const c=val('ti'),q=+val('tq');if(!c||q<=0)return alert('Choose an item and quantity.');if(q>stock(c))return alert(`Only ${stock(c)} in stock.`);db.transfers.push({date:val('td'),code:c,qty:q,to:val('tb'),note:val('tn')});save();go('transfer')}
+
+// Balance sheet
+V.balance=()=>{const inc=sum(entries(),x=>x.amt),ex=sum(db.vouchers,v=>v.amt)+sum(db.pay,p=>p.net)+sum(db.adv,a=>a.amt),bought=sum(db.receipts.flatMap(r=>r.lines),l=>l.qty*l.cost);
+return`<div class="kpi"><div>Collections<b>${m(inc)}</b></div><div>Vouchers, salaries and advances paid<b>${m(ex)}</b></div><div>Stock purchased<b>${m(bought)}</b></div><div>Net<b>${m(inc-ex-bought)}</b></div></div>
+<div class="card"><div class="g"><div><label for="bq">Search medicine</label><input id="bq" placeholder="Name or code"></div><div><label for="bf">Show</label><select id="bf"><option value="all">All items</option><option value="low">At or below minimum stock</option><option value="out">Out of stock</option></select></div></div><div class="bar"><button class="alt" onclick="printEl('#bt')">Print stock list</button></div></div><div id="bt"></div>`};
+B.balance=()=>{$('#bq').oninput=$('#bf').onchange=balRows;balRows()};
+function balRows(){const q=val('bq').toLowerCase(),f=val('bf'),rows=db.items.filter(i=>(i.name+i.code).toLowerCase().includes(q)).map(i=>({i,st:stock(i.code)})).filter(x=>f=='all'||(f=='low'&&x.st<=(x.i.min??5))||(f=='out'&&x.st<=0));
+$('#bt').innerHTML=`<h3>${e(S.clinic)} · stock list ${today()}</h3>`+tbl(['Code','Medicine','Stock','Unit','Minimum stock','Last buy price','Sell price','Status'],rows.map(({i,st})=>{const L=lastLine(i.code),mn=i.min??5,u=unitsOf(i.code)[0];return[i.code,e(i.name),`<b>${st}</b>`,e(i.base||L.unit),`<input type="number" min="0" value="${mn}" style="width:80px" onchange="setMin('${i.code}',this.value)">`,L.cost!=null?m(L.cost)+(L.bu?' / '+e(L.bu):''):'—',m(u.price)+' / '+e(u.u),st<=0?'<span class="low">Out</span>':st<=mn?'<span class="low">Low</span>':'OK']}))}
+function setMin(c,v){itemBy(c).min=+v;save();balRows()}
+
+// Requests
+V.request=()=>{const sec=t=>`<h3>For ${t}</h3>`+tbl(['Date','Item / material','Qty','Branch','Status',''],db.requests.map((r,i)=>[r,i]).filter(([r])=>r.type==t).map(([r,i])=>[r.date,e(r.item),r.qty,e(r.branch),r.done?'Purchased':'Pending',(r.done?'':`<button class="alt" onclick="reqDone(${i})">Mark purchased</button> `)+`<button class="del" onclick="del('requests',${i},'request')">Delete</button>`]));
+return`<h2>Refill & new requests</h2><div class="card"><div class="g">${fld('qd','Date','date',today())}${fld('qi','Medicine or material')}${fld('qq','Quantity')}<div><label for="qb">Branch</label><select id="qb">${branches().map(b=>`<option>${e(b)}</option>`).join('')}</select></div><div><label for="qt">Request is</label><select id="qt"><option value="selling">for selling</option><option value="use">for clinic use</option></select></div></div><div class="bar"><button onclick="addReq()">Save request</button></div></div>${sec('selling')}${sec('use')}`};
+function addReq(){if(!val('qi'))return alert('Enter the item name.');db.requests.push({date:val('qd'),item:val('qi'),qty:val('qq'),branch:val('qb'),type:val('qt'),done:false});save();go('request')}
+function reqDone(i){db.requests[i].done=true;save();go('request')}
+
+// Journal
+const JT=['OP fees','Treatment fee','Other collection'];
+V.journal=()=>{const E=entries().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.ts-a.ts),rows=[];let d='',tot=0,at=0;const flush=()=>d&&rows.splice(at,0,[`<b>${d}</b> total`,'',`<b>${m(tot)}</b>`,'','']);
+E.forEach(x=>{if(x.date!=d){flush();d=x.date;tot=0;at=rows.length}tot+=+x.amt;rows.push([`${x.date} ${tm(x.ts)}`,x.type,m(x.amt),e(x.rem),x.auto?'':`<button class="del" onclick="delJ(${x.i})">Delete</button>`])});flush();
+return`<div class="card"><div class="g">${fld('jd','Date','date',today())}<div><label for="jy">Type of entry</label><select id="jy">${JT.map(t=>`<option>${t}</option>`).join('')}</select></div>${fld('jo','Amount','number')}${fld('jx','Remarks')}</div><p><small>The entry time is saved automatically. Medicine sales are added here by themselves.</small></p><div class="bar"><button onclick="saveJ()">Add entry</button></div></div>${tbl(['Entry time','Type of entry','Amount','Remarks',''],rows)}`};
+function saveJ(){const a=+val('jo');if(!(a>0))return alert('Enter the amount.');db.jl.push({ts:Date.now(),date:val('jd'),type:val('jy'),amt:a,rem:val('jx')});save();go('journal')}
+function delJ(i){if(confirm('Delete this entry?')){db.jl.splice(i,1);save();go('journal')}}
+
+// Vouchers
+const CATS=['Transportation','Courier bill','Electricity bill','House rent','Office rent','Telephone bill','Vendor bill','Promotional bill','Other'];
+const advBal=n=>sum(db.adv.filter(a=>a.person==n),a=>a.amt)-sum(db.pay.filter(p=>p.person==n),p=>p.advDed);
+const advAt=p=>sum(db.adv.filter(a=>a.person==p.person&&a.ts<=p.ts),a=>a.amt)-sum(db.pay.filter(x=>x.person==p.person&&x.ts<=p.ts),x=>x.advDed);
+const staffOpts=()=>db.staff.map(x=>`<option>${e(x.name)}</option>`).join(''),noStaff='<div class="note">Add staff (name, job title, monthly salary) in Settings first.</div>';
+V.voucher=()=>`<div id="slipbox"></div><div class="card"><h3 style="margin-top:0">Daily voucher</h3><div class="g">${fld('xd','Date','date',today())}<div><label for="xc">Category</label><select id="xc">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>${fld('xp','Paid to')}${fld('xa','Amount','number')}<div><label for="xb">Branch</label><select id="xb">${branches().map(b=>`<option>${e(b)}</option>`).join('')}</select></div>${fld('xn','Note')}</div><div class="bar"><button onclick="addV()">Save voucher</button></div></div>
+${tbl(['Voucher','Date','Category','Paid to','Branch','Amount','Note',''],db.vouchers.map((v,i)=>['V'+String(i+1).padStart(4,'0'),v.date,v.cat,e(v.to),e(v.branch),m(v.amt),e(v.note),`<button class="del" onclick="del('vouchers',${i},'voucher')">Delete</button>`]))}
+<h3>Advance to staff</h3>${db.staff.length?`<div class="card"><div class="g"><div><label for="ap">Staff</label><select id="ap">${staffOpts()}</select></div>${fld('ad','Date','date',today())}${fld('aa','Advance amount','number')}${fld('an','Note')}</div><p><small>Deduct it from a later month's salary, in full or half. Any balance carries forward to the next months.</small></p><div class="bar"><button onclick="addAdv()">Save advance voucher</button></div></div>`:noStaff}
+${tbl(['Voucher','Date','Staff','Amount','Note','Staff balance now',''],db.adv.map((a,i)=>['AV'+String(i+1).padStart(4,'0'),a.date,e(a.person),m(a.amt),e(a.note),m(advBal(a.person)),`<button class="del" onclick="del('adv',${i},'voucher')">Delete</button>`]))}
+<h3>Salary</h3>${db.staff.length?`<div class="card" id="paycard"><button class="alt xp" onclick="expand(this)">Expand view</button><div class="g"><div><label for="sp">Staff</label><select id="sp">${staffOpts()}</select></div>${fld('sm','Month','month',today().slice(0,7))}${fld('sdd','Days in month','number','30')}${fld('sa','Days attended','number')}${fld('sl','Leaves','number','0')}${fld('sdu','Deduction for leaves (auto, editable)','number','0')}${fld('sad','Advance deduction this month','number','0')}</div><div class="bar"><button class="alt" onclick="advSet(1)">Deduct full advance</button><button class="alt" onclick="advSet(.5)">Deduct half of advance</button></div><div class="kpi" style="margin:14px 0 0"><div>Monthly salary<b id="ps"></b></div><div>Advance outstanding<b id="pb"></b></div><div>Advance left after this month<b id="pr"></b></div><div>Net pay<b id="pn"></b></div></div><div class="bar"><button onclick="savePay()">Save and show pay slip</button></div></div>`:''}
+${tbl(['Slip','Month','Staff','Net pay','Advance deducted',''],db.pay.map((p,i)=>[p.id,p.month,e(p.person),m(p.net),m(p.advDed),`<button class="alt" onclick="slip('${p.id}')">Pay slip</button> <button class="del" onclick="del('pay',${i},'voucher')">Delete</button>`]))}`;
+B.voucher=()=>{const c=$('#paycard');if(c){c.oninput=payCalc;c.onchange=payCalc;payCalc({target:$('#sm')})}};
+function payCalc(ev){const id=(ev&&ev.target&&ev.target.id)||'',st=db.staff.find(x=>x.name==val('sp'));if(!st)return;const n=x=>+val(x)||0;
+if(id=='sm'){const[y,mo]=val('sm').split('-');$('#sdd').value=new Date(y,mo,0).getDate()}
+if(id=='sa'||id=='sdd')$('#sl').value=val('sa')===''?0:Math.max(0,n('sdd')-n('sa'));
+if(['sp','sm','sdd','sa','sl'].includes(id))$('#sdu').value=(st.sal/(n('sdd')||30)*n('sl')).toFixed(2);
+if(id=='sp')$('#sad').value='0.00';
+const bal=advBal(st.name);$('#ps').textContent=m(st.sal);$('#pb').textContent=m(bal);$('#pr').textContent=m(bal-n('sad'));$('#pn').textContent=m(st.sal-n('sdu')-n('sad'))}
+function advSet(k){const st=db.staff.find(x=>x.name==val('sp'));if(!st)return;$('#sad').value=Math.max(0,Math.min(advBal(st.name)*k,st.sal-(+val('sdu')||0))).toFixed(2);payCalc()}
+function addAdv(){const a=+val('aa');if(!(a>0))return alert('Enter the advance amount.');db.adv.push({id:'A'+Date.now().toString().slice(-6),ts:Date.now(),date:val('ad'),person:val('ap'),amt:a,note:val('an')});save();go('voucher')}
+function savePay(){const st=db.staff.find(x=>x.name==val('sp'));if(!st)return;const n=x=>+val(x)||0,net=st.sal-n('sdu')-n('sad');if(n('sad')>advBal(st.name)+.005)return alert('The advance deduction is more than the advance balance ('+m(advBal(st.name))+').');if(net<0)return alert('Deductions are more than the salary.');
+const p={id:'P'+Date.now().toString().slice(-6),ts:Date.now(),date:today(),month:val('sm'),person:st.name,title:st.title,sal:st.sal,dd:n('sdd'),att:n('sa'),lv:n('sl'),ded:n('sdu'),advDed:n('sad'),net};db.pay.push(p);save();go('voucher');slip(p.id)}
+function slip(id){const p=db.pay.find(x=>x.id==id),bal=advAt(p),r=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;$('#slipbox').innerHTML=`<div class="card"><div id="slip" style="padding:8px"><h3 style="margin:0">${e(S.clinic)}</h3><div>Pay slip · ${p.month} · ${p.id}</div><br><table>${r('Name',e(p.person))+r('Job title',e(p.title))+r('Days in month / attended / leaves',`${p.dd} / ${p.att} / ${p.lv}`)+r('Monthly salary',m(p.sal))+r('Leave deduction','- '+m(p.ded))+(p.advDed>0?r('Advance deducted this month','- '+m(p.advDed)):'')+r('<b>Net pay</b>','<b>'+m(p.net)+'</b>')+(bal>0?r('Advance balance still to deduct',m(bal)):'')}</table><br><br>Employee signature ____________ &nbsp;&nbsp; Authorised signature ____________</div><div class="bar"><button onclick="printEl('#slip')">Print pay slip</button></div></div>`;$('#slipbox').scrollIntoView()}
+function addV(){if(!(+val('xa')>0))return alert('Enter the amount.');db.vouchers.push({date:val('xd'),cat:val('xc'),to:val('xp'),amt:+val('xa'),branch:val('xb'),note:val('xn')});save();go('voucher')}
+
+// Monthly report
+function rep(mo){const E=entries().filter(x=>x.date.startsWith(mo)),a=t=>sum(E.filter(x=>x.type==t),x=>x.amt),by={};db.vouchers.filter(v=>v.date.startsWith(mo)).forEach(v=>by[v.cat]=(by[v.cat]||0)+v.amt);const ps=db.pay.filter(p=>p.date.startsWith(mo));if(ps.length)by['Salaries']=sum(ps,p=>p.net);const as=db.adv.filter(a=>a.date.startsWith(mo));if(as.length)by['Staff advances']=sum(as,a=>a.amt);const ex=sum(Object.values(by)),op=a('OP fees'),tr=a('Treatment fee'),me=a('Medicine sale'),col=sum(E,x=>x.amt);return{op,tr,ot:col-op-tr-me,me,by,ex,col,net:col-ex}}
+V.report=()=>`<h2>Monthly report</h2><div class="card"><div class="g">${fld('mo','Month','month',today().slice(0,7))}</div><div id="rp"></div></div>`;
+B.report=()=>{$('#mo').onchange=showRep;showRep()};
+function txt(mo){const r=rep(mo);return`${S.clinic} – report for ${mo}\n\nOP fees: ${m(r.op)}\nTreatment fee: ${m(r.tr)}\nMedicine sales: ${m(r.me)}\nOther: ${m(r.ot)}\nTotal collection: ${m(r.col)}\n\nExpenses (vouchers):\n`+Object.entries(r.by).map(([k,v])=>`  ${k}: ${m(v)}`).join('\n')+`\nTotal expenses: ${m(r.ex)}\n\nNet: ${m(r.net)}`}
+function showRep(){const mo=val('mo'),r=rep(mo);$('#rp').innerHTML=`<div class="kpi"><div>Collection<b>${m(r.col)}</b></div><div>Expenses<b>${m(r.ex)}</b></div><div>Net<b>${m(r.net)}</b></div></div><pre>${e(txt(mo))}</pre><div class="bar"><button onclick="location.href='mailto:${e(S.email)}?subject='+encodeURIComponent('${e(S.clinic)} monthly report '+val('mo'))+'&body='+encodeURIComponent(txt(val('mo')))">Open email to ${e(S.email)}</button><button class="alt" onclick="csv()">Download CSV</button></div>`}
+function csv(){const mo=val('mo'),rows=[['Type','Date','Detail','Amount'],...entries().filter(x=>x.date.startsWith(mo)).map(x=>[x.type,x.date,x.rem,x.amt]),...db.vouchers.filter(v=>v.date.startsWith(mo)).map(v=>['Voucher',v.date,v.cat,-v.amt]),...db.pay.filter(p=>p.date.startsWith(mo)).map(p=>['Salary',p.date,p.person,-p.net]),...db.adv.filter(a=>a.date.startsWith(mo)).map(a=>['Staff advance',a.date,a.person,-a.amt])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n')],{type:'text/csv'}));a.download=`swd-${mo}.csv`;a.click()}
+
+// Settings
+V.settings=()=>`<div class="card"><div class="g">${fld('s1','Clinic name','text',S.clinic)}${fld('s2','UPI ID for payment QR','text',S.upi)}${fld('s3','Branches (comma separated)','text',S.branches)}${fld('s4','Currency symbol','text',S.cur)}${fld('s5','Report email (to)','email',S.email)}${fld('s6','Units list (comma separated)','text',S.units)}</div><div class="bar"><button onclick="saveSet()">Save settings</button></div></div>
+<div class="card"><h3 style="margin-top:0">Staff for pay slips</h3><div class="g">${fld('t1','Person name')}${fld('t2','Job title')}${fld('t3','Monthly salary','number')}</div><div class="bar"><button onclick="addStaff()">Add staff</button></div><br>${tbl(['Name','Job title','Monthly salary',''],db.staff.map((x,i)=>[e(x.name),e(x.title),m(x.sal),`<button class="del" onclick="del('staff',${i},'settings')">Delete</button>`]))}</div>
+<div class="card"><h3 style="margin-top:0">Login passwords</h3><div class="g"><div><label for="pu">User</label><select id="pu">${db.users.map(u=>`<option value="${u.user}">${u.user} (${u.role})</option>`).join('')}</select></div>${fld('pw','New password (6+ characters)','password')}</div><div class="bar"><button onclick="setPw()">Change password</button></div></div>
+<div class="card"><h3 style="margin-top:0">Data</h3><div class="bar"><button onclick="backup()">Download all data (JSON)</button><input id="rf" type="file" accept=".json" style="max-width:260px"><button class="alt" onclick="restore()">Restore from file</button></div></div>`;
+function addStaff(){if(!val('t1')||!(+val('t3')>0))return alert('Enter the name and monthly salary.');db.staff.push({name:val('t1'),title:val('t2'),sal:+val('t3')});save();go('settings')}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='swd-backup-'+today()+'.json';a.click()}
+function restore(){const f=$('#rf').files[0];if(!f||!confirm('Replace all current data with this file?'))return;const r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();logout();location.reload()}catch(x){alert('This file could not be read.')}};r.readAsText(f)}
+async function setPw(){const w=$('#pw').value;if(w.length<6)return alert('Use at least 6 characters.');const u=db.users.find(x=>x.user==val('pu'));u.h=await sha(w);delete u.def;save();alert('Password changed for '+u.user+'.');go('settings')}
+function saveSet(){Object.assign(db.settings,{clinic:val('s1'),upi:val('s2'),branches:val('s3'),cur:val('s4'),email:val('s5'),units:val('s6')||S.units});save();go('home')}
+
+initFB();ensureUsers().then(()=>me?startApp():showLogin());
+</script></body></html>
