@@ -58,7 +58,7 @@ th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--olv)}th{ba
 <script>
 const FIREBASE_CONFIG={apiKey:"AIzaSyD3-CjT3vAureqJZUoAxOgEs5WNhnBw6To",authDomain:"swd-daily-journal-inventory.firebaseapp.com",projectId:"swd-daily-journal-inventory",storageBucket:"swd-daily-journal-inventory.firebasestorage.app",messagingSenderId:"48956879582",appId:"1:48956879582:web:6fdc5d1cd2840a64a7084f"};
 // Login choices: [label, Firebase sign-in email, branch id]. Change the emails here to the real ones you create.
-const LOGINS=[['Admin','admin@swd-clinic.app',''],['Main Branch','main@swd-clinic.app','main'],['Second Branch','second@swd-clinic.app','b1']];
+const LOGINS=[['Admin','hariprasaddunna@gmail.com',''],['Main Branch','main@swd-clinic.app','main'],['Second Branch','second@swd-clinic.app','b1']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const blank=()=>({vendors:[],items:[],receipts:[],sales:[],transfers:[],requests:[],jl:[],vouchers:[],adv:[],pay:[],staff:[],audit:[],branches:null,settings:{clinic:'Smile Well Dental',upi:'',cur:'₹',email:'contact.smilewelldental@gmail.com'}});
 let KEY='swd_db_anon',db=blank(),cur='home',FS=null,AUTH=null,PROF=null,LAST={},CACHE={},LASTI={},CACHEI={},unsub=[],pushT=0,snT=0,idleT=0;
