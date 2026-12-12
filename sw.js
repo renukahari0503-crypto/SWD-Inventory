@@ -1,4 +1,4 @@
-const C='swd-v9',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','logo.png','bg.jpg'];
+const C='swd-v15',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','logo.png','bg.jpg','bg-navy.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 const keep=(q,r)=>{if(r&&(r.ok||r.type=='opaque')){const cp=r.clone();caches.open(C).then(c=>c.put(q,cp))}return r};
